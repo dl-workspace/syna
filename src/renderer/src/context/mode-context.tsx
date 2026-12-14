@@ -12,8 +12,8 @@ interface ModeContextType {
 const ModeContext = createContext<ModeContextType | undefined>(undefined);
 
 export const ModeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [mode, setModeState] = useState<ModeType>('window');
   const isElectron = window.api !== undefined;
+  const [mode, setModeState] = useState<ModeType>(isElectron ? 'pet' : 'window');
 
   const setMode = (newMode: ModeType) => {
     if (newMode === 'pet' && !isElectron) {

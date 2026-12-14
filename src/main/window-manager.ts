@@ -18,7 +18,7 @@ export class WindowManager {
 
   private hoveringComponents: Set<string> = new Set();
 
-  private currentMode: 'window' | 'pet' = 'window';
+  private currentMode: 'window' | 'pet' = 'pet';
 
   // Track if mouse events are forcibly ignored
   private forceIgnoreMouse = false;
@@ -77,6 +77,7 @@ export class WindowManager {
       ...options,
     });
 
+    this.applyPetMode();
     this.setupWindowEvents();
     this.loadContent();
 
@@ -134,6 +135,31 @@ export class WindowManager {
     } else {
       this.window.loadFile(join(__dirname, '../renderer/index.html'));
     }
+  }
+
+  // Apply pet-mode window properties at startup (pet-only build)
+  private applyPetMode(): void {
+    if (!this.window) return;
+
+    this.window.setBackgroundColor('#00000000');
+    this.window.setAlwaysOnTop(true, 'screen-saver');
+
+    const displays = screen.getAllDisplays();
+    const minX = Math.min(...displays.map((d) => d.bounds.x));
+    const minY = Math.min(...displays.map((d) => d.bounds.y));
+    const maxX = Math.max(...displays.map((d) => d.bounds.x + d.bounds.width));
+    const maxY = Math.max(...displays.map((d) => d.bounds.y + d.bounds.height));
+    this.window.setBounds({
+      x: minX,
+      y: minY,
+      width: maxX - minX,
+      height: maxY - minY,
+    });
+
+    this.window.setResizable(false);
+    this.window.setSkipTaskbar(true);
+    this.window.setFocusable(false);
+    this.window.setIgnoreMouseEvents(true, { forward: true });
   }
 
   setWindowMode(mode: 'window' | 'pet'): void {
